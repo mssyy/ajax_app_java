@@ -1,3 +1,18 @@
+const buildHTML = (xhr) => {
+    const item = xhr.response;
+    const html = `
+                <div class="post">
+                    <div class="post-date">
+                        投稿日時: ${item.createdAt}
+                    </div>
+                    <div class="post-content">
+                        ${item.content}
+                    </div>
+                </div>
+            `;
+    return html;
+}
+
 function post() {
     const submit = document.getElementById("submit");
     submit.addEventListener("click", (e) => {
@@ -14,6 +29,18 @@ function post() {
 
         // send form data to the backend server
         xhr.send(formData);
+        
+        // success to get a response
+        xhr.onload = () => {
+            if (xhr.status != 200) {
+                alert(`Error ${xhr.status}: ${xhr.response.error}`);
+                return null;
+            };
+            const list = document.getElementById("list");
+            const formText = document.getElementById("content");
+            list.insertAdjacentHTML("afterend", buildHTML(xhr));
+            formText.value = "";
+        };
     });
 };
 
